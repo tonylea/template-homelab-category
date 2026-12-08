@@ -1,0 +1,7 @@
+driver: <the container driver>
+platforms:
+  - name: <a container standing in for the play's hosts, in its inventory group>
+    image: <the hosts' OS image>
+provisioner:
+  playbooks:
+    converge: ../../playbooks/example-play.yml

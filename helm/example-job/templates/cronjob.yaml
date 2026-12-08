@@ -1,0 +1,4 @@
+CronJob example-job
+  schedule: {{ .Values.schedule }}
+  container: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+    command: <what the job runs>

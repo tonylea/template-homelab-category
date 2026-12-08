@@ -1,0 +1,11 @@
+global:
+  baseDomain: <filled in by the category's ApplicationSet>
+  infraDomain: <filled in by the category's ApplicationSet>
+
+<the wrapped chart's name>:
+  <only the values this deployment changes from the wrapped chart's defaults>
+
+httpRoute:
+  name: example-app
+  serviceName: <the Service the web UI listens on>
+  servicePort: <its port>

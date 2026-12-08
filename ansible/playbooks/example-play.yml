@@ -1,0 +1,5 @@
+- name: <What the play makes true on its hosts>
+  hosts: <the inventory group it runs on>
+  tasks:
+    - name: <What this task makes true>
+      <module>: <its arguments>

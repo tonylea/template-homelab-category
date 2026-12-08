@@ -1,0 +1,4 @@
+HTTPRoute {{ .Values.httpRoute.name }}
+  parent: the internal Traefik's Gateway
+  hostname: {{ .Values.httpRoute.name }}.internal.{{ .Values.global.baseDomain }}
+  backend: {{ .Values.httpRoute.serviceName }} on {{ .Values.httpRoute.servicePort }}

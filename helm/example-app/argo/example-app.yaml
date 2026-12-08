@@ -1,0 +1,7 @@
+namespace: <the category's namespace>
+syncOptions:
+  - <only the options this app needs beyond the ApplicationSet's>
+ignoreDifferences:
+  - <a field the cluster changes after sync, and why Argo should ignore it>
+domainValues:
+  - <a wrapped upstream chart's value that takes a hostname, filled in by the ApplicationSet>

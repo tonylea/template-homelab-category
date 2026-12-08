@@ -1,0 +1,12 @@
+suite: the internal HTTPRoute
+templates:
+  - templates/httproute-internal.yaml
+tests:
+  - it: builds the hostname from the route's name and global.baseDomain
+    set:
+      global.baseDomain: example.invalid
+    asserts:
+      hostname equals example-app.internal.example.invalid
+  - it: sends traffic to the web UI's Service and port
+    asserts:
+      backend equals the values' serviceName and servicePort

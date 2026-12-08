@@ -1,0 +1,2 @@
+molecule==<exact version>
+molecule-plugins[<the container driver>]==<exact version>

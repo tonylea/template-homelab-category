@@ -1,0 +1,5 @@
+- name: Verify what the play's own tasks make true
+  hosts: all
+  tasks:
+    - name: <What the play's task made true>
+      <assert on the state that task declares>
