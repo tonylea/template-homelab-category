@@ -34,7 +34,19 @@ A change to a shared service, this category's ApplicationSet or Argo's access to
 
 Both are kept in 1Password and reach the code three ways:
 
-- **Charts:** Argo passes them to every chart as Helm values under `global`; `helm/example-app/values.yaml` lists every key, and its `ci/test-values.yaml` gives made-up values for tests. A chart's own templates read `global` directly, and fail with `required` when a value is missing.
+- **Charts:** Argo passes them to every chart as these Helm values. A chart's own templates read them directly and fail with `required` when one is missing; each chart's `ci/test-values.yaml` gives made-up values for its tests.
+
+  | Value | Holds |
+  | --- | --- |
+  | `global.baseDomain` | The app domain |
+  | `global.infraDomain` | The infrastructure domain |
+  | `global.gateways.internal.name`, `global.gateways.internal.namespace` | The internal Gateway |
+  | `global.gateways.external.name`, `global.gateways.external.namespace` | The external Gateway |
+  | `global.storageClasses.longhorn` | Longhorn's StorageClass |
+  | `global.nfs.server` | The NFS server's address |
+  | `global.nfs.exports.<share>` | Each NFS export's path, by share name |
+  | `global.multus.iotVlan` | The Multus network on the IoT VLAN |
+
 - **Terraform:** reads them from 1Password with the read-only token `op_service_account_token`, which HCP Terraform supplies to every workspace from a shared variable set.
 - **Playbooks:** Semaphore passes them as variables named after the `global` keys in snake_case, such as `nfs_exports`, set from 1Password by `terraform/semaphore` in `homelab-platform`.
 
@@ -66,7 +78,7 @@ Each folder under `terraform/` is one workspace, run by both HCP Terraform and S
 - `versions.tf`: the `terraform` block: the HCP organisation and workspace, and every provider pinned to an exact version.
 - `variables.tf`: the input variables.
 - `providers.tf`: the provider blocks.
-- `<kind>-<app>.tf`: one file per resource kind per app, such as `port-forward-example-app.tf`.
+- `<kind>-<app>.tf`: one file per resource kind per app.
 - `tests/<app>.tftest.hcl`: the app's tests.
 
 Names:
@@ -91,6 +103,8 @@ A comment is fine to explain *why* something is done a particular way, or a comp
 The repo was made from `template-homelab-category`. Replace `homelab-category-name` and `category-name` everywhere with this category's repo name and name.
 
 Every `example-*` file is a working example of the pattern: rename it for the app it becomes and change it to fit, or delete it where the category doesn't use it. The Terraform examples are empty files that show only the file breakdown, since the provider's docs define their contents.
+
+Once the repo has no `example-*` file, and no `category-name` outside this section, delete this section.
 
 ## Commit types
 
