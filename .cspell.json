@@ -23,6 +23,7 @@
     "tftest",
     "trivy",
     "unifi",
+    "vars",
     "yamllint"
   ]
 }
