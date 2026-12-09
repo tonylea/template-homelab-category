@@ -41,6 +41,6 @@ nfsShares:
     size: 1Ti
 
 database:
-  enabled: true
+  enabled: false
   instances: 1
   size: 5Gi

@@ -5,13 +5,13 @@ values:
   - ../ci/test-values.yaml
 tests:
   - it: keeps the database on the replicated StorageClass
+    set:
+      database.enabled: true
     asserts:
       - equal:
           path: spec.storage.storageClass
           value: replicated-storage
-  - it: renders no database for an app that doesn't need one
-    set:
-      database.enabled: false
+  - it: renders no database for an app that doesn't use Postgres
     asserts:
       - hasDocuments:
           count: 0
