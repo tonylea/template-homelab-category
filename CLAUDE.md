@@ -45,7 +45,7 @@ A comment is fine to explain *why* something is done a particular way, or a comp
 
 ## Scaffolding
 
-Every `example-*` file shows the pattern. Rename it for the app it becomes and write it as real code, or delete it where the category doesn't use it.
+Every `example-*` file is a working example of the pattern: rename it for the app it becomes and change it to fit, or delete it where the category doesn't use it. The Terraform examples are empty files that show only the file breakdown, since the provider's docs define their contents.
 
 ## Commit types
 
