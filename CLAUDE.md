@@ -36,10 +36,10 @@ Types are commitlint's `config-conventional` set.
 Judge the change itself; exactly one of these describes it.
 
 - `revert`: undoes earlier commits, up to a whole release.
-- `build`: changes a version the repo depends on: an image, a wrapped chart, a tool, `package.json` or a lock file.
-- `feat`: in code we write, adds, alters or removes behaviour that users of the deployment can see and rely on.
-- `fix`: in code we write, makes something that was broken work.
-- `perf`: in code we write, keeps the behaviour and uses less time, CPU, memory or storage, such as right-sized requests.
+- `build`: changes the repo's own tooling: `package.json`, lock files, tool versions.
+- `feat`: adds, alters or removes behaviour that users of the deployment can see and rely on.
+- `fix`: makes something that was broken work.
+- `perf`: keeps the behaviour and uses less time, CPU, memory or storage, such as right-sized requests.
 - `ci`: changes GitHub Actions workflows or their scripts.
 - `docs`: changes documentation for people: the README and other Markdown, apart from `CLAUDE.md`.
 - `test`: changes tests: test files, fixtures, Molecule scenarios.
