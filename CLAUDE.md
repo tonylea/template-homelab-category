@@ -2,6 +2,8 @@
 
 The homelab is a k3s cluster that Argo CD deploys from git. Its apps are grouped into categories, such as media; each category has its own repo and namespace. This repo is one category: its apps' charts, the Terraform and Ansible only those apps need, and their tests.
 
+If `docs/scaffolding-instructions.md` exists, the repo is fresh from the template: work through it first.
+
 ## Layout
 
 - `helm/<app>/`: one chart per app, holding the app's own templates and tests, and `argo/<release>.yaml`, its Argo settings file (see below). Most charts wrap another chart as a dependency.
@@ -81,11 +83,7 @@ Each folder under `terraform/` is one workspace, run by both HCP Terraform and S
 - `<kind>-<app>.tf`: one file per resource kind per app.
 - `tests/<app>.tftest.hcl`: the app's tests.
 
-Names:
-
-- A resource's label is the app's name in snake_case, followed by `_<purpose>` when the app has more than one resource of that kind.
-- A name inside UniFi is the app's name, followed by its purpose when the app has more than one of that kind.
-- A PagerDuty service is named `<Category> : <App Name>`, or `<Category> : <App Name> : <type>` for a part with its own service, such as `database` or a cron job's name. Its description says what the service is, what it's for and how users are affected when it fails, with a link to this repo.
+Names follow `docs/naming-convention.md`, which also covers UniFi and PagerDuty names.
 
 ## Comments
 
@@ -97,14 +95,6 @@ A comment over a setting, step or block saying what it does, what the default is
 - A comment stating a rule that must hold: enforce it so breaking it fails (a Terraform `validation` or `precondition`, an Ansible `assert`, Helm `required` or `values.schema.json`, a shell check that exits non-zero).
 
 A comment is fine to explain *why* something is done a particular way, or a complex algorithm, once every other way of simplifying it has fallen short.
-
-## Scaffolding
-
-The repo was made from `template-homelab-category`. Replace `homelab-category-name` and `category-name` everywhere with this category's repo name and name.
-
-Every `example-*` file is a working example of the pattern: rename it for the app it becomes and change it to fit, or delete it where the category doesn't use it. The Terraform examples are empty files that show only the file breakdown, since the provider's docs define their contents.
-
-Once the repo has no `example-*` file, and no `category-name` outside this section, delete this section.
 
 ## Commit types
 
