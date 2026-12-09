@@ -1,1 +1,2 @@
-ansible-lint==<exact version>
+ansible-core==2.20.12
+ansible-lint==26.11.1

@@ -15,6 +15,7 @@
     ".terraform.lock.hcl"
   ],
   "words": [
+    "deadrobot",
     "homelab",
     "httproute",
     "kubeconform",
@@ -22,6 +23,7 @@
     "onepassword",
     "tftest",
     "trivy",
+    "ubiquiti",
     "unifi",
     "vars",
     "yamllint"

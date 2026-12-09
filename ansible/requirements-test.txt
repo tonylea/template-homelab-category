@@ -1,2 +1,3 @@
-molecule==<exact version>
-molecule-plugins[<the container driver>]==<exact version>
+ansible-core==2.20.12
+molecule==26.12.0
+molecule-plugins[docker]==26.11.0

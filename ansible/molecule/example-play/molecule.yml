@@ -1,4 +1,5 @@
-driver: <the container driver>
+driver:
+  name: docker
 platforms:
   - name: <a container standing in for the play's hosts, in its inventory group>
     image: <the hosts' OS image>
