@@ -6,7 +6,7 @@ This repo was made from `template-homelab-category`. Work through these steps in
 2. For each of the category's apps, rename the example that matches it and change it to fit. Delete every example the category doesn't use.
    - `helm/example-app/`: an app whose chart wraps another chart. It shows each piece an app might need, and an app keeps only the pieces it uses:
      - an internal HTTPRoute, and an external one for an app made public;
-     - its own data on a Longhorn volume, through the wrapped chart's values, which is where an app keeps a SQLite database;
+     - a Longhorn volume, through the wrapped chart's values, for whatever the app keeps itself, such as its config, data or a SQLite database;
      - an NFS share mounted as a volume;
      - a CloudNativePG database, for an app that uses Postgres;
      - a ServiceMonitor switched on through the wrapped chart's values.
