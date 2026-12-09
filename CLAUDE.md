@@ -15,6 +15,22 @@ One category of the homelab: its apps' charts, the Terraform and Ansible only th
 - **Molecule tests the playbook's own tasks**, leaving the roles it applies to their own repos' tests.
 - **Code is written fresh for this repo.** Research upstream charts, images and app code freely. Copying code from another of the user's repos needs the user's explicit sign-off: code being in another repo isn't proof it's correct, there or here, and copying it carries its mistakes into this repo.
 
+## Terraform
+
+Each folder under `terraform/` is one workspace, run by both HCP Terraform and Semaphore.
+
+- `versions.tf`: the `terraform` block: the HCP organisation and workspace, and every provider pinned to an exact version.
+- `variables.tf`: the input variables.
+- `providers.tf`: the provider blocks.
+- `<kind>-<app>.tf`: one file per resource kind per app, such as `port-forward-example-app.tf`.
+- `tests/<app>.tftest.hcl`: the app's tests.
+
+Names:
+
+- A resource's label is the app's name in snake_case, followed by `_<purpose>` when the app has more than one resource of that kind.
+- A name inside UniFi is the app's name, followed by its purpose when the app has more than one of that kind.
+- A PagerDuty service is named `<Category> : <App Name>`, or `<Category> : <App Name> : <type>` for a part with its own service, such as `database` or a cron job's name. Its description says what the service is, what it's for and how users are affected when it fails, with a link to this repo.
+
 ## Comments
 
 A comment over a setting, step or block saying what it does, what the default is, why it changed or where something related lives is a sign the code needs a better name or structure:
