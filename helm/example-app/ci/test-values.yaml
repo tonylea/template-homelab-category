@@ -1,3 +1,21 @@
 global:
   baseDomain: example.invalid
   infraDomain: infra.example.invalid
+  gateways:
+    internal:
+      name: internal-gateway
+      namespace: gateway-namespace
+    external:
+      name: external-gateway
+      namespace: gateway-namespace
+  storageClasses:
+    longhorn: replicated-storage
+  nfs:
+    server: 192.0.2.10
+    exports:
+      example-share: /exports/example-share
+  multus:
+    iotVlan: iot-network
+
+httpRoute:
+  public: true

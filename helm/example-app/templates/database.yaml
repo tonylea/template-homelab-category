@@ -1,0 +1,13 @@
+{{- if .Values.database.enabled }}
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ .Release.Name }}-postgres
+spec:
+  instances: {{ .Values.database.instances }}
+  storage:
+    size: {{ .Values.database.size }}
+    storageClass: {{ required "global.storageClasses.longhorn comes from the ApplicationSet" .Values.global.storageClasses.longhorn }}
+  monitoring:
+    enablePodMonitor: true
+{{- end }}

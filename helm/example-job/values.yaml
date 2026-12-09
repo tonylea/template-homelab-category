@@ -1,4 +1,23 @@
+global:
+  nfs:
+    server: ""
+    exports: {}
+
 image:
-  repository: <the project's official image>
-  tag: <its exact version>
-schedule: <cron expression>
+  repository: docker.io/library/busybox
+  tag: 1.37.0
+
+schedule: "0 3 * * *"
+
+share:
+  export: example-share
+  mountPath: /share
+
+command:
+  - find
+  - /share
+  - -name
+  - "*.tmp"
+  - -mtime
+  - "+7"
+  - -delete

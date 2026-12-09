@@ -1,5 +1,13 @@
-- name: Verify what the play's own tasks make true
-  hosts: all
+---
+- name: Verify the category's folders exist on the NFS server
+  hosts: nfs_servers
   tasks:
-    - name: <What the play's task made true>
-      <assert on the state that task declares>
+    - name: Read the example share's folder
+      ansible.builtin.stat:
+        path: "{{ nfs_exports['example-share'] }}"
+      register: example_share
+
+    - name: Check the example share's folder is a directory
+      ansible.builtin.assert:
+        that:
+          - example_share.stat.isdir

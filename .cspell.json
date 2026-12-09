@@ -18,6 +18,7 @@
     "deadrobot",
     "homelab",
     "httproute",
+    "isdir",
     "kubeconform",
     "multus",
     "onepassword",

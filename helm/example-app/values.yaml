@@ -1,11 +1,46 @@
 global:
-  baseDomain: <filled in by the category's ApplicationSet>
-  infraDomain: <filled in by the category's ApplicationSet>
+  baseDomain: ""
+  infraDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+    external:
+      name: ""
+      namespace: ""
+  storageClasses:
+    longhorn: ""
+  nfs:
+    server: ""
+    exports: {}
+  multus:
+    iotVlan: ""
 
-<the wrapped chart's name>:
-  <only the values this deployment changes from the wrapped chart's defaults>
+example-app:
+  persistence:
+    config:
+      size: 1Gi
+    library:
+      existingClaim: example-app-library
+  nodeSelector:
+    iot-vlan: "true"
+  metrics:
+    serviceMonitor:
+      enabled: true
 
 httpRoute:
   name: example-app
-  serviceName: <the Service the web UI listens on>
-  servicePort: <its port>
+  public: false
+  service:
+    name: example-app
+    port: 8080
+
+nfsShares:
+  - name: library
+    export: example-share
+    size: 1Ti
+
+database:
+  enabled: true
+  instances: 1
+  size: 5Gi

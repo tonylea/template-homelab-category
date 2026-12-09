@@ -1,5 +1,10 @@
-- name: <What the play makes true on its hosts>
-  hosts: <the inventory group it runs on>
+---
+- name: Give the category's apps their folders on the NFS server
+  hosts: nfs_servers
+  become: true
   tasks:
-    - name: <What this task makes true>
-      <module>: <its arguments>
+    - name: Create the example share's folder
+      ansible.builtin.file:
+        path: "{{ nfs_exports['example-share'] }}"
+        state: directory
+        mode: "0755"

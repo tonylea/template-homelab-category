@@ -1,0 +1,17 @@
+suite: database
+templates:
+  - templates/database.yaml
+values:
+  - ../ci/test-values.yaml
+tests:
+  - it: keeps the database on the replicated StorageClass
+    asserts:
+      - equal:
+          path: spec.storage.storageClass
+          value: replicated-storage
+  - it: renders no database for an app that doesn't need one
+    set:
+      database.enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0

@@ -1,8 +1,20 @@
+---
 driver:
   name: docker
 platforms:
-  - name: <a container standing in for the play's hosts, in its inventory group>
-    image: <the hosts' OS image>
+  - name: nfs-server
+    image: docker.io/library/debian:13
+    pre_build_image: false
+    groups:
+      - nfs_servers
 provisioner:
+  name: ansible
   playbooks:
     converge: ../../playbooks/example-play.yml
+  inventory:
+    group_vars:
+      nfs_servers:
+        nfs_exports:
+          example-share: /exports/example-share
+verifier:
+  name: ansible

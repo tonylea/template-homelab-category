@@ -1,0 +1,35 @@
+{{- $nfs := .Values.global.nfs }}
+{{- range $share := .Values.nfsShares }}
+{{- $claim := printf "%s-%s" $.Release.Name $share.name }}
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: {{ $claim }}
+spec:
+  capacity:
+    storage: {{ $share.size }}
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: {{ $.Release.Namespace }}
+    name: {{ $claim }}
+  nfs:
+    server: {{ required "global.nfs.server comes from the ApplicationSet" $nfs.server }}
+    path: {{ required (printf "global.nfs.exports.%s comes from the ApplicationSet" $share.export) (index $nfs.exports $share.export) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ $claim }}
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: ""
+  volumeName: {{ $claim }}
+  resources:
+    requests:
+      storage: {{ $share.size }}
+{{- end }}

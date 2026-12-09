@@ -1,9 +1,9 @@
 apiVersion: v2
 name: example-app
-description: <App name>, <what it does for the category, in a few words>
+description: Example App, serving the category's example library on its web UI
 type: application
 version: 1.0.0
 dependencies:
-  - name: <the wrapped chart's name>
-    version: <its exact version>
-    repository: <https://tonylea.github.io/helm-chart-example-app, or the official upstream chart's repository>
+  - name: example-app
+    version: 1.0.0
+    repository: https://tonylea.github.io/helm-chart-example-app
