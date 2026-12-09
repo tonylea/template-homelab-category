@@ -1,24 +1,67 @@
 # homelab-category-name
 
-One category of the homelab: its apps' charts, the Terraform and Ansible only those apps need, and their tests.
+The homelab is a k3s cluster that Argo CD deploys from git. Its apps are grouped into categories, such as media; each category has its own repo and namespace. This repo is one category: its apps' charts, the Terraform and Ansible only those apps need, and their tests.
+
+## Layout
+
+- `helm/<app>/`: one chart per app, holding the app's own templates and tests, and `argo/<release>.yaml`, its Argo settings file (see below). Most charts wrap another chart as a dependency.
+- `terraform/<workspace>/`: one Terraform workspace per provider, such as `unifi` or `pagerduty`.
+- `ansible/playbooks/<playbook>.yml`, with its Molecule scenario in `ansible/molecule/<playbook>/`.
+- `scripts/`: scripts the category's apps or the user run.
+
+CI runs on pull requests through reusable workflows in `tonylea/ci-templates`, pinned to a release; a check this repo needs and doesn't have is added there.
+
+## The platform and this repo
+
+`homelab-platform` holds the shared services; this repo holds the category's own use of them.
+
+| Area | `homelab-platform` | This repo |
+| --- | --- | --- |
+| Networking | The Gateway API CRDs, MetalLB, the three Traefik instances behind the Gateways, cert-manager, cloudflared, Multus, external-dns | The apps' HTTPRoutes, and the UniFi client entries, port forwards and any other network config only these apps need |
+| Storage | Longhorn and its StorageClass | The apps' PVCs, sizes and NFS share mounts |
+| Secrets | External Secrets, 1Password Connect and the `onepassword` ClusterSecretStore, which give access to secrets kept in 1Password | Each app's ExternalSecrets, reading its secrets from 1Password through the `onepassword` store |
+| GitOps | Argo CD, this category's ApplicationSet, Argo's access to this repo | Each app's Argo settings file |
+| Databases | The CloudNativePG, MariaDB and ECK operators, the shared MariaDB server, Elasticsearch | Each app's own CloudNativePG cluster |
+| Runners | Semaphore, the HCP Terraform agent | The playbooks and Terraform they run |
+| Observability | Prometheus, Loki, Tempo, Grafana, Alloy, Vector | The apps' ServiceMonitors and PodMonitors, exporters and sidecars, PrometheusRules and dashboards |
+
+A change to a shared service, this category's ApplicationSet or Argo's access to this repo goes in `homelab-platform`, signed off by the user before it's committed. Account-wide Terraform lives there too, such as `terraform/github`, which creates repos.
+
+## Values that never appear in the repo
+
+- **Domains.** Neither of the homelab's domains is written in any repo, in any form, including with dashes for dots. CI fails on any domain written in the repo.
+- **Cluster details.** IP addresses, NFS exports, and the names of StorageClasses, Gateways and Multus networks are never written in any repo either.
+
+Both are kept in 1Password and reach the code three ways:
+
+- **Charts:** Argo passes them to every chart as Helm values under `global`; `helm/example-app/values.yaml` lists every key, and its `ci/test-values.yaml` gives made-up values for tests. A chart's own templates read `global` directly, and fail with `required` when a value is missing.
+- **Terraform:** reads them from 1Password with the read-only token `op_service_account_token`, which HCP Terraform supplies to every workspace from a shared variable set.
+- **Playbooks:** Semaphore passes them as variables named after the `global` keys in snake_case, such as `nfs_exports`, set from 1Password by `terraform/semaphore` in `homelab-platform`.
+
+Nodes carry the labels `iot-vlan: "true"` and `drives: "true"`, which charts select on.
+
+## The Argo settings file
+
+This category's ApplicationSet makes one Argo app per settings file at `helm/<app>/argo/<release>.yaml`; a chart with several releases has one file per release.
+
+- `namespace`: the namespace the release deploys to.
+- `clusterValues`: each value of the wrapped chart that takes a domain or cluster detail, with the `global` key it's filled from, since a wrapped chart knows nothing of our `global` keys.
+- `syncOptions` and `ignoreDifferences`: Argo's own settings, for only what this app needs.
 
 ## Rules
 
-- **Shared things live in `homelab-platform`.** `homelab-platform` is the repo for everything the categories share: networking, secrets, GitOps (Argo CD and one ApplicationSet per category), databases, runners and observability. A change to a shared service, this category's ApplicationSet or Argo's access to this repo goes there, signed off by the user before it's committed.
-- **Domains come from values.** Neither of the homelab's domains is written in any repo, in any form. Argo reads them from 1Password and passes them to every chart as the Helm values `global.baseDomain` (the app domain) and `global.infraDomain` (the infrastructure domain), so every hostname and URL is built from those. CI fails on any domain written in the repo.
-- **Cluster details come from values too.** The cluster's internal details are never written in any repo: IP addresses, NFS exports, and the names of StorageClasses, Gateways and Multus networks. They're kept in 1Password beside the domains and reach every chart as Helm values under `global`, Terraform reads them from 1Password the same way it reads the domains, and Semaphore passes them to the playbooks as variables, set from 1Password by `terraform/semaphore` in `homelab-platform`.
-- **A release deploys.** Argo deploys the newest release tag, and only a `feat`, `fix`, `perf` or `revert` commit cuts a release, so a merge reaches the cluster only through one of those.
-- **Terraform holds whatever this category's apps need and nothing else relies on**, with any provider and any resource, such as a client entry for one of the category's Multus pods or a port forward to one of its apps. Physical devices are set by hand in UniFi's UI. Anything shared goes in `homelab-platform`. App DNS records come from external-dns, built from the routes.
+- **A release deploys.** Argo deploys the newest release tag. A merge to `main` cuts a release only when it holds a `feat`, `fix`, `perf` or `revert` commit, so a merge reaches the cluster only through one of those.
+- **Terraform holds whatever this category's apps need and nothing else relies on**, with any provider and any resource, such as a client entry for one of the category's Multus pods or a port forward to one of its apps. Physical devices are set by hand in UniFi's UI. Anything shared goes in `homelab-platform`. App DNS records come from external-dns, built from the HTTPRoutes.
 - **Terraform tests assert on what the code declares.** Mocks stand in only for the provider's API; assertions check resource arguments and values worked out from inputs, never values a mock makes up.
-- **Charts wrap the best source.** Wrap an upstream chart only if it's official, or widely used and well supported by the community, and it does what the app needs; otherwise build our own `helm-chart-*` repo. A small job, such as a single Job or CronJob with no web UI and no storage of its own, gets its templates in its own chart folder here instead of a chart repo.
+- **Charts wrap the best source.** Wrap an upstream chart only if it's official, or widely used and well supported by the community, and it does what the app needs; otherwise build our own `helm-chart-*` repo, created from `template-helm-chart` by `terraform/github` in `homelab-platform`. A small job, such as a single Job or CronJob with no web UI and no storage of its own, gets its templates in its own chart folder here instead of a chart repo.
 - **Metrics, logs and traces are collected wherever the app exposes them**, metrics through a `ServiceMonitor` or `PodMonitor`. Where an app exposes no metrics or logs, raise it with the user, who decides whether an exporter or sidecar is added. Where an app exposes no traces, Traefik's traces stand in, with no sidecar added for them.
-- **Every web UI has a URL.** An HTTPRoute on the internal Traefik as `<name>.internal.<baseDomain>`. An app made public, only with the user's sign-off, also gets an HTTPRoute on the external Traefik as `<name>.<baseDomain>`, proxied through the Cloudflare tunnel.
+- **Every web UI has a URL.** An HTTPRoute on the internal Gateway as `<name>.internal.<baseDomain>`. An app made public, only with the user's sign-off, also gets an HTTPRoute on the external Gateway as `<name>.<baseDomain>`, which reaches the internet through the Cloudflare tunnel. external-dns makes the records for both.
 - **Molecule tests the playbook's own tasks**, leaving the roles it applies to their own repos' tests.
 - **Code is written fresh for this repo.** Research upstream charts, images and app code freely. Copying code from another of the user's repos needs the user's explicit sign-off: code being in another repo isn't proof it's correct, there or here, and copying it carries its mistakes into this repo.
 
 ## Terraform
 
-Each folder under `terraform/` is one workspace, run by both HCP Terraform and Semaphore.
+Each folder under `terraform/` is one workspace, run by both HCP Terraform and Semaphore, so it's written for Terraform 1.11.3, the version Semaphore runs.
 
 - `versions.tf`: the `terraform` block: the HCP organisation and workspace, and every provider pinned to an exact version.
 - `variables.tf`: the input variables.
@@ -44,6 +87,8 @@ A comment over a setting, step or block saying what it does, what the default is
 A comment is fine to explain *why* something is done a particular way, or a complex algorithm, once every other way of simplifying it has fallen short.
 
 ## Scaffolding
+
+The repo was made from `template-homelab-category`. Replace `homelab-category-name` and `category-name` everywhere with this category's repo name and name.
 
 Every `example-*` file is a working example of the pattern: rename it for the app it becomes and change it to fit, or delete it where the category doesn't use it. The Terraform examples are empty files that show only the file breakdown, since the provider's docs define their contents.
 
