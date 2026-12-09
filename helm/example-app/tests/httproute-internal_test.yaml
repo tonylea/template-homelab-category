@@ -1,0 +1,31 @@
+suite: internal HTTPRoute
+templates:
+  - templates/httproute-internal.yaml
+values:
+  - ../ci/test-values.yaml
+tests:
+  - it: names the host after the app, under the internal subdomain of the app domain
+    asserts:
+      - equal:
+          path: spec.hostnames[0]
+          value: example-app.internal.example.invalid
+  - it: attaches to the internal Gateway
+    asserts:
+      - equal:
+          path: spec.parentRefs[0]
+          value:
+            name: internal-gateway
+            namespace: gateway-namespace
+  - it: sends traffic to the web UI's Service
+    asserts:
+      - equal:
+          path: spec.rules[0].backendRefs[0]
+          value:
+            name: example-app
+            port: 8080
+  - it: refuses to render without the app domain
+    set:
+      global.baseDomain: ""
+    asserts:
+      - failedTemplate:
+          errorPattern: global.baseDomain comes from the ApplicationSet

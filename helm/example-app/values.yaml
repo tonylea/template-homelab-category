@@ -1,0 +1,46 @@
+global:
+  baseDomain: ""
+  infraDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+    external:
+      name: ""
+      namespace: ""
+  storageClasses:
+    longhorn: ""
+  nfs:
+    server: ""
+    exports: {}
+  multus:
+    iotVlan: ""
+
+example-app:
+  persistence:
+    config:
+      size: 1Gi
+    library:
+      existingClaim: example-app-library
+  nodeSelector:
+    iot-vlan: "true"
+  metrics:
+    serviceMonitor:
+      enabled: true
+
+httpRoute:
+  name: example-app
+  public: false
+  service:
+    name: example-app
+    port: 8080
+
+nfsShares:
+  - name: library
+    export: example-share
+    size: 1Ti
+
+database:
+  enabled: false
+  instances: 1
+  size: 5Gi

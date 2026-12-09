@@ -1,0 +1,35 @@
+suite: NFS shares
+templates:
+  - templates/nfs-shares.yaml
+release:
+  name: example-app
+  namespace: category-name
+values:
+  - ../ci/test-values.yaml
+tests:
+  - it: mounts the share's export from the NFS server
+    documentIndex: 0
+    asserts:
+      - equal:
+          path: spec.nfs
+          value:
+            server: 192.0.2.10
+            path: /exports/example-share
+  - it: binds the claim the wrapped chart mounts to its own volume
+    documentIndex: 1
+    asserts:
+      - equal:
+          path: metadata.name
+          value: example-app-library
+      - equal:
+          path: spec.volumeName
+          value: example-app-library
+  - it: refuses to render a share whose export isn't known
+    set:
+      nfsShares:
+        - name: library
+          export: unknown-share
+          size: 1Ti
+    asserts:
+      - failedTemplate:
+          errorPattern: global.nfs.exports.unknown-share comes from the ApplicationSet

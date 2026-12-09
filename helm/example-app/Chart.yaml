@@ -1,0 +1,9 @@
+apiVersion: v2
+name: example-app
+description: Example App, serving the category's example library on its web UI
+type: application
+version: 1.0.0
+dependencies:
+  - name: example-app
+    version: 1.0.0
+    repository: https://tonylea.github.io/helm-chart-example-app

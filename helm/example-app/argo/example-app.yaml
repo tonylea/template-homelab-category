@@ -1,0 +1,13 @@
+namespace: category-name
+clusterValues:
+  - value: example-app.persistence.config.storageClass
+    from: storageClasses.longhorn
+  - value: example-app.podAnnotations.k8s\.v1\.cni\.cncf\.io/networks
+    from: multus.iotVlan
+syncOptions:
+  - ServerSideApply=true
+ignoreDifferences:
+  - group: apps
+    kind: Deployment
+    jsonPointers:
+      - /spec/replicas

@@ -1,0 +1,13 @@
+---
+- name: Verify the category's folders exist on the NFS server
+  hosts: nfs_servers
+  tasks:
+    - name: Read the example share's folder
+      ansible.builtin.stat:
+        path: "{{ nfs_exports['example-share'] }}"
+      register: example_share
+
+    - name: Check the example share's folder is a directory
+      ansible.builtin.assert:
+        that:
+          - example_share.stat.isdir

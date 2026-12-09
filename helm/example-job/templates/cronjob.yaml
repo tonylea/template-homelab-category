@@ -1,0 +1,25 @@
+{{- $nfs := .Values.global.nfs -}}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}
+spec:
+  schedule: {{ .Values.schedule | quote }}
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: {{ .Chart.Name }}
+              image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+              command: {{ toJson .Values.command }}
+              volumeMounts:
+                - name: share
+                  mountPath: {{ .Values.share.mountPath }}
+          volumes:
+            - name: share
+              nfs:
+                server: {{ required "global.nfs.server comes from the ApplicationSet" $nfs.server }}
+                path: {{ required (printf "global.nfs.exports.%s comes from the ApplicationSet" .Values.share.export) (index $nfs.exports .Values.share.export) }}

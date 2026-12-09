@@ -1,0 +1,24 @@
+suite: external HTTPRoute
+templates:
+  - templates/httproute-external.yaml
+values:
+  - ../ci/test-values.yaml
+tests:
+  - it: names the host after the app, directly under the app domain
+    asserts:
+      - equal:
+          path: spec.hostnames[0]
+          value: example-app.example.invalid
+  - it: attaches to the external Gateway
+    asserts:
+      - equal:
+          path: spec.parentRefs[0]
+          value:
+            name: external-gateway
+            namespace: gateway-namespace
+  - it: renders nothing for an app that isn't public
+    set:
+      httpRoute.public: false
+    asserts:
+      - hasDocuments:
+          count: 0

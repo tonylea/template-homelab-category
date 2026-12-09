@@ -1,0 +1,15 @@
+{{- $gateway := .Values.global.gateways.internal -}}
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ .Values.httpRoute.name }}-internal
+spec:
+  parentRefs:
+    - name: {{ required "global.gateways.internal.name comes from the ApplicationSet" $gateway.name }}
+      namespace: {{ required "global.gateways.internal.namespace comes from the ApplicationSet" $gateway.namespace }}
+  hostnames:
+    - {{ printf "%s.internal.%s" .Values.httpRoute.name (required "global.baseDomain comes from the ApplicationSet" .Values.global.baseDomain) | quote }}
+  rules:
+    - backendRefs:
+        - name: {{ .Values.httpRoute.service.name }}
+          port: {{ .Values.httpRoute.service.port }}
