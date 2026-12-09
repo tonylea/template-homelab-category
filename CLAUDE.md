@@ -7,7 +7,7 @@ One category of the homelab: its apps' charts, the Terraform and Ansible only th
 - **Shared things live in `homelab-platform`.** `homelab-platform` is the repo for everything the categories share: networking, secrets, GitOps (Argo CD and one ApplicationSet per category), databases, runners and observability. A change to a shared service, this category's ApplicationSet or Argo's access to this repo goes there, signed off by the user before it's committed.
 - **Domains come from values.** Neither of the homelab's domains is written in any repo, in any form. Argo reads them from 1Password and passes them to every chart as the Helm values `global.baseDomain` (the app domain) and `global.infraDomain` (the infrastructure domain), so every hostname and URL is built from those. CI fails on any domain written in the repo.
 - **A release deploys.** Argo deploys the newest release tag, and only a `feat`, `fix`, `perf` or `revert` commit cuts a release, so a merge reaches the cluster only through one of those.
-- **Terraform holds anything this category's apps need and nothing else relies on**, with any provider. In UniFi, for example: client entries for the category's Multus pods, and port forwards, firewall rules or VPN rules for its apps. Physical devices are set by hand in UniFi's UI. Anything shared goes in `homelab-platform`. App DNS records come from external-dns, built from the routes.
+- **Terraform holds whatever this category's apps need and nothing else relies on**, with any provider and any resource, such as a client entry for one of the category's Multus pods or a port forward to one of its apps. Physical devices are set by hand in UniFi's UI. Anything shared goes in `homelab-platform`. App DNS records come from external-dns, built from the routes.
 - **Terraform tests assert on what the code declares.** Mocks stand in only for the provider's API; assertions check resource arguments and values worked out from inputs, never values a mock makes up.
 - **Charts wrap the best source.** Wrap an upstream chart only if it's official, or widely used and well supported by the community, and it does what the app needs; otherwise build our own `helm-chart-*` repo. A small job, such as a single Job or CronJob with no web UI and no storage of its own, gets its templates in its own chart folder here instead of a chart repo.
 - **Metrics, logs and traces are collected wherever the app exposes them**, metrics through a `ServiceMonitor` or `PodMonitor`. Where an app exposes no metrics or logs, raise it with the user, who decides whether an exporter or sidecar is added. Where an app exposes no traces, Traefik's traces stand in, with no sidecar added for them.
@@ -33,16 +33,16 @@ Every `example-*` file shows the pattern. Rename it for the app it becomes and w
 ## Commit types
 
 Types are commitlint's `config-conventional` set.
-Walk this list top to bottom and take the first line that's true of the whole commit, judging the change itself.
+Judge the change itself; exactly one of these describes it.
 
-1. `revert`: it undoes earlier commits, up to a whole release.
-2. `feat`: it adds, alters or removes behaviour that users of the deployment can see and rely on.
-3. `fix`: something was broken and now works.
-4. `perf`: the same behaviour, using less time, CPU, memory or storage (including right-sizing requests).
-5. `ci`: only CI files changed (GitHub Actions workflows and their scripts).
-6. `build`: only the build system or dependencies changed (`package.json`, lock files, tool versions, and image and chart version bumps).
-7. `docs`: only documentation for people changed (README and other Markdown, apart from `CLAUDE.md`).
-8. `test`: only tests changed (test files, fixtures, Molecule scenarios).
-9. `style`: only formatting changed (whitespace, `terraform fmt`, line wrapping).
-10. `refactor`: the code is restructured (renamed, split, moved) and does exactly what it did before.
-11. `chore`: anything else that changes no behaviour, such as removing comments, editing `CLAUDE.md`, tidying tool config (`.gitignore`, lint and editor settings), or release commits.
+- `revert`: undoes earlier commits, up to a whole release.
+- `build`: changes a version the repo depends on: an image, a wrapped chart, a tool, `package.json` or a lock file.
+- `feat`: in code we write, adds, alters or removes behaviour that users of the deployment can see and rely on.
+- `fix`: in code we write, makes something that was broken work.
+- `perf`: in code we write, keeps the behaviour and uses less time, CPU, memory or storage, such as right-sized requests.
+- `ci`: changes GitHub Actions workflows or their scripts.
+- `docs`: changes documentation for people: the README and other Markdown, apart from `CLAUDE.md`.
+- `test`: changes tests: test files, fixtures, Molecule scenarios.
+- `style`: changes formatting and nothing else: whitespace, `terraform fmt`, line wrapping.
+- `refactor`: restructures code (renames, splits, moves) so it does exactly what it did before.
+- `chore`: changes no behaviour and isn't code structure: removing comments, editing `CLAUDE.md`, tidying tool config (`.gitignore`, lint and editor settings), release commits.
