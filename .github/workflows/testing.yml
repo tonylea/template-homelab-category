@@ -5,7 +5,7 @@ on:
 
 jobs:
   changes:
-    uses: tonylea/ci-templates/.github/workflows/changes-homelab-category.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/changes-homelab.yml@v2.0.0
 
   helm-unittest:
     needs: [changes]
@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         chart: ${{ fromJSON(needs.changes.outputs.charts) }}
-    uses: tonylea/ci-templates/.github/workflows/testing-helm-unittest.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/testing-helm-unittest.yml@v2.0.0
     with:
       working-directory: ${{ matrix.chart }}
 
@@ -25,7 +25,7 @@ jobs:
       fail-fast: false
       matrix:
         workspace: ${{ fromJSON(needs.changes.outputs.terraform) }}
-    uses: tonylea/ci-templates/.github/workflows/testing-terraform.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/testing-terraform.yml@v2.0.0
     with:
       working-directory: ${{ matrix.workspace }}
 
@@ -36,7 +36,7 @@ jobs:
       fail-fast: false
       matrix:
         scenario: ${{ fromJSON(needs.changes.outputs.scenarios) }}
-    uses: tonylea/ci-templates/.github/workflows/testing-ansible-molecule.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/testing-ansible-molecule.yml@v2.0.0
     with:
       working-directory: ansible
       scenario: ${{ matrix.scenario }}
